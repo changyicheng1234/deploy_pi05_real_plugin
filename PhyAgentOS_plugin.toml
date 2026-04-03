@@ -1,0 +1,17 @@
+[plugin]
+name = "pi05_real"
+version = "0.1.0"
+description = "pi0.5 real-world execution plugin for PhyAgentOS"
+
+[driver]
+name = "pi05_real"
+module = "phyagentos_pi05_real_plugin.driver"
+class = "Pi05RealDriver"
+profile_path = "phyagentos_pi05_real_plugin/profiles/pi05_real.md"
+
+[python]
+sys_paths = ["."]
+
+[[requirements]]
+path = "runtime/requirements.txt"
+optional = false

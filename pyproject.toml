@@ -1,0 +1,33 @@
+[project]
+name = "phyagentos-pi05-real-plugin"
+version = "0.1.0"
+description = "External pi0.5 real-robot plugin for PhyAgentOS"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "changyicheng1234"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0.0,<10.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["phyagentos_pi05_real_plugin"]
+
+[tool.hatch.build]
+include = [
+    "phyagentos_pi05_real_plugin/**/*.py",
+    "phyagentos_pi05_real_plugin/profiles/**/*.md",
+    "runtime/**/*",
+    "tests/**/*",
+    "README.md",
+    "PhyAgentOS_plugin.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
