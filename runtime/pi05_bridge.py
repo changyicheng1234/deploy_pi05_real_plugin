@@ -6,13 +6,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import socket
 import sys
 from pathlib import Path
 from typing import Any
 
 DEFAULT_STATE_ENV = "PI05_REAL_STATE_DIR"
+DEFAULT_ROBOT_FAMILY_ENV = "PI05_ROBOT_FAMILY"
 DEFAULT_ROBOT_HOST_ENV = "PI05_ROBOT_HOST"
 DEFAULT_ROBOT_PORT_ENV = "PI05_ROBOT_PORT"
+DEFAULT_FRANKA_PORT = 30200
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -24,8 +27,15 @@ def _run_preflight(args: argparse.Namespace) -> dict[str, Any]:
     blockers: list[str] = []
     notes: list[str] = []
 
+    robot_family = (
+        str(args.robot_family or os.environ.get(DEFAULT_ROBOT_FAMILY_ENV) or "franka")
+        .strip()
+        .lower()
+    )
     host = (args.robot_host or os.environ.get(DEFAULT_ROBOT_HOST_ENV) or "").strip()
     port_raw = args.robot_port or os.environ.get(DEFAULT_ROBOT_PORT_ENV) or ""
+    if not port_raw and robot_family == "franka":
+        port_raw = str(DEFAULT_FRANKA_PORT)
     if not host:
         notes.append(
             f"No robot host set; set --robot_host or {DEFAULT_ROBOT_HOST_ENV} when hardware is available."
@@ -34,6 +44,15 @@ def _run_preflight(args: argparse.Namespace) -> dict[str, Any]:
         notes.append(f"robot_host={host}")
     if port_raw:
         notes.append(f"robot_port={port_raw}")
+    notes.append(f"robot_family={robot_family}")
+
+    if host and port_raw:
+        try:
+            port = int(str(port_raw).strip())
+            with socket.create_connection((host, port), timeout=2.0):
+                notes.append(f"tcp_connect_ok={host}:{port}")
+        except Exception as exc:
+            blockers.append(f"cannot connect robot endpoint {host}:{port_raw}: {exc}")
 
     state_dir = Path(args.state_dir).expanduser().resolve()
     if not state_dir.exists():
@@ -82,6 +101,7 @@ def main() -> None:
 
     p_pre = sub.add_parser("preflight", help="Pre-run checks (camera/robot/config)")
     p_pre.add_argument("--state_dir", required=True)
+    p_pre.add_argument("--robot_family", default="franka", help="Robot family, default franka")
     p_pre.add_argument("--robot_host", default="", help="Optional robot controller host")
     p_pre.add_argument("--robot_port", default="", help="Optional robot port")
     p_pre.add_argument("--pretty", action="store_true", help="Reserved for future use")
@@ -89,6 +109,7 @@ def main() -> None:
     p_ex = sub.add_parser("execute", help="Execute task instruction (extend as needed)")
     p_ex.add_argument("--state_dir", required=True)
     p_ex.add_argument("--instruction", default="", help="Task instruction text")
+    p_ex.add_argument("--robot_family", default="franka")
     p_ex.add_argument("--robot_host", default="")
     p_ex.add_argument("--robot_port", default="")
 

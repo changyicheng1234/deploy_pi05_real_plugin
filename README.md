@@ -1,6 +1,6 @@
 # deploy_pi05_real_plugin
 
-PhyAgentOS external plugin: **pi0.5 真机**（驱动名 `pi05_real`），结构与 `PhyAgentOS-rekep-real-plugin` 对齐：HAL `Pi05RealDriver` → `runtime/pi05_bridge.py`，`preflight` 输出 JSON（`ok` + `preflight`）。
+PhyAgentOS external plugin: **pi0.5 真机**（驱动名 `pi05_real`），结构与 `PhyAgentOS-rekep-real-plugin` 对齐：HAL `Pi05RealDriver` → `runtime/pi05_bridge.py`，`preflight` 输出 JSON（`ok` + `preflight`）。当前默认目标机型为 **Franka**。
 
 ## 仓库
 
@@ -25,7 +25,7 @@ python hal/hal_watchdog.py --driver pi05_real
 ## 直接调试 bridge
 
 ```bash
-python runtime/pi05_bridge.py preflight --state_dir /tmp/pi05_test
+python runtime/pi05_bridge.py preflight --state_dir /tmp/pi05_test --robot_family franka --robot_host 172.16.0.2 --robot_port 30200
 ```
 
 ## 扩展

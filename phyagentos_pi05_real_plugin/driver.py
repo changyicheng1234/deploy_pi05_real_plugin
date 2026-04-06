@@ -27,6 +27,7 @@ _ACTION_ALIASES: dict[str, str] = {
 
 _STRING_ARGS: dict[str, str] = {
     "instruction": "--instruction",
+    "robot_family": "--robot_family",
     "robot_host": "--robot_host",
     "robot_port": "--robot_port",
 }
